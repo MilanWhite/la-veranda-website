@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { FaBars, FaCaretDown, FaEnvelope, FaPhoneAlt } from 'react-icons/fa'
 
 import logo from '@/assets/logo.png'
+import { getCatering } from '../catering/getCatering'
 import { getSiteSettings } from '../getSiteSettings'
 import { NavAutoClose } from './NavAutoClose'
 import { NavGroupButton, NavLink } from './NavLinks'
@@ -30,7 +31,11 @@ const nav = [
 ]
 
 export async function Header() {
-  const settings = await getSiteSettings()
+  const [settings, catering] = await Promise.all([getSiteSettings(), getCatering()])
+  // Christmas catering, right after Menu while it's on
+  const items = catering
+    ? [...nav.slice(0, 2), { label: 'Catering', href: '/catering' }, ...nav.slice(2)]
+    : nav
 
   return (
     <header className="header">
@@ -71,7 +76,7 @@ export async function Header() {
 
         <nav className="nav">
           <ul>
-            {nav.map((item) =>
+            {items.map((item) =>
               item.children ? (
                 <li key={item.label} className="has-dropdown">
                   <NavGroupButton hrefs={item.children.map((child) => child.href)}>

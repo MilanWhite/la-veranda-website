@@ -23,9 +23,9 @@ const fmt = (opts: Intl.DateTimeFormatOptions) =>
 const weekday = fmt({ weekday: 'short' })
 const month = fmt({ month: 'short' })
 
-// "60 + 10 kids" → "60 adults, 10 kids"; "60" → "60 guests"
+// "60 + 10 kids" → "60 adults, 10 kids"; "60" → "60 guests"; a catering order says "Pickup"
 function guestsLabel(guests?: string | null) {
-  if (!guests) return null
+  if (!guests || !/^\d/.test(guests)) return guests || null
   const m = guests.match(/^(\d+)\s*\+\s*(\d+)\s*kids?$/)
   return m ? `${m[1]} adults, ${m[2]} kids` : `${guests} guests`
 }

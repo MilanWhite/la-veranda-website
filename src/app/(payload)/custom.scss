@@ -77,6 +77,24 @@
   color: #a12a1e;
 }
 
+// ── Christmas catering orders (temporary): tagged and tinted in the requests lists ──
+.lv-catering-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #7c1d31;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+// (Doubled class and !important: also beats the phone card styles further down)
+.table.table tr:has(.lv-catering-tag),
+.table.table tr:has(.lv-catering-tag) > td {
+  background: #fbeef0 !important;
+}
+
 // ── Frame: logo + Dashboard link at the top of the sidebar ────────
 // Payload leaves a top-bar-sized gap above the sidebar; the logo starts near the top instead.
 @media (min-width: 1025px) {

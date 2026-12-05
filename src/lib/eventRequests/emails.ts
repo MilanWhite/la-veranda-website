@@ -13,6 +13,7 @@ import {
 } from '../mail'
 import { renderBookingPdf, pdfFilename } from './pdf'
 import { formatDate, formatTime, requestNotes, summaryRows } from './summary'
+import { isCateringOrder } from '../christmasCatering'
 
 // Sends the customer confirmation and the restaurant notification, each with the PDF,
 // then records the result on the request. A failed email never removes the request.
@@ -36,7 +37,8 @@ const shortDate = (date?: string | null) => {
 
 const newConversationSubject = (r: EventRequest) => {
   const about = [r.customer?.nameOrCompany?.trim(), shortDate(r.event?.date)].filter(Boolean)
-  return `Your event request #${r.requestNumber} at La Veranda${about.length ? ` (${about.join(', ')})` : ''}`
+  const what = isCateringOrder(r) ? 'Christmas catering order' : 'event request'
+  return `Your ${what} #${r.requestNumber} at La Veranda${about.length ? ` (${about.join(', ')})` : ''}`
 }
 
 export const conversationSubject = (r: EventRequest) =>
@@ -94,7 +96,24 @@ function layout(inner: string) {
   </div></body></html>`
 }
 
+// Christmas catering orders have their own wording (and no booking PDF, see sendRequestEmails)
+function cateringCustomerHtml(r: EventRequest) {
+  return layout(`
+    <h1 style="margin:0 0 12px;font-size:24px;color:#111827">Thank You For Your Order</h1>
+    <p style="margin:0 0 20px;color:#333;line-height:1.6">We have received your Christmas catering order #${r.requestNumber}. We will reply to this email to confirm your order, your pickup time and how to pay. <strong>Your order is not confirmed until you hear from us.</strong> Here is what you asked for:</p>
+    <table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px">${table(r)}</table>
+    <p style="margin:24px 0 0;color:#333">If you have any questions, please reply to this email.</p>`)
+}
+
+function cateringOwnerHtml(r: EventRequest) {
+  return layout(`
+    <h1 style="margin:0 0 8px;font-size:22px;color:#111827">Christmas Catering Order #${r.requestNumber}</h1>
+    <p style="margin:0 0 20px;color:#333;line-height:1.6">Pickup on <strong>${escapeHtml(formatDate(r.event.date))}</strong> at <strong>${escapeHtml(formatTime(r.event.startTime))}</strong>.</p>
+    <table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px">${table(r)}</table>`)
+}
+
 export function customerEmailHtml(r: EventRequest) {
+  if (isCateringOrder(r)) return cateringCustomerHtml(r)
   return layout(`
     <h1 style="margin:0 0 12px;font-size:24px;color:#111827">Thank You For Your Request</h1>
     <p style="margin:0 0 20px;color:#333;line-height:1.6">We have received your event booking request #${r.requestNumber}. We will review the details and send you a quotation shortly. <strong>This does not confirm your booking.</strong> Here is a summary of your submission (also attached as a PDF):</p>
@@ -108,6 +127,7 @@ export function customerEmailHtml(r: EventRequest) {
 // booking summary, with no admin links or notes meant only for staff. Staff open the
 // request from the admin dashboard (newest pending requests are at the top).
 export function ownerEmailHtml(r: EventRequest) {
+  if (isCateringOrder(r)) return cateringOwnerHtml(r)
   return layout(`
     <h1 style="margin:0 0 8px;font-size:22px;color:#111827">Event Request #${r.requestNumber}</h1>
     <p style="margin:0 0 20px;color:#333;line-height:1.6">
@@ -142,7 +162,7 @@ export async function sendRequestEmails(payload: Payload, request: EventRequest,
   if (isEmailConfigured()) {
     let pdf: Buffer | null = null
     try {
-      pdf = await renderBookingPdf(request)
+      if (!isCateringOrder(request)) pdf = await renderBookingPdf(request)
     } catch (error) {
       errors.push(`PDF: ${(error as Error).message}`)
     }
@@ -182,7 +202,7 @@ export async function sendRequestEmails(payload: Payload, request: EventRequest,
           to: notify.join(', '),
           replyTo: request.customer.email,
           // Reads naturally to the customer as "Re: …" when staff reply
-          subject: `Event request #${request.requestNumber}: ${request.event.type} on ${formatDate(request.event.date)}`,
+          subject: `${isCateringOrder(request) ? 'Order' : 'Event request'} #${request.requestNumber}: ${request.event.type} on ${formatDate(request.event.date)}`,
           html: ownerEmailHtml(request),
           attachments,
         })

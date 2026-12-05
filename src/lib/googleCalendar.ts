@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto'
 import { JWT } from 'google-auth-library'
 
 import type { EventRequest } from '../payload-types'
+import { isCateringOrder, orderLines } from './christmasCatering'
 
 // One-way sync: website → Google Calendar, using a service account that the calendar is
 // shared with ("Make changes to events"). Timezone America/Toronto.
@@ -68,18 +69,19 @@ function eventBody(r: EventRequest, opts: { location?: string | null; adminUrl?:
   const end = r.event.endTime
   const endDate = end <= start ? addOneDay(date) : date // past midnight
   const guests = `${r.event.adults} adults${r.event.kids ? ` + ${r.event.kids} kids` : ''}`
+  const catering = isCateringOrder(r)
   const lines = [
     `Request #${r.requestNumber}`,
     `${r.customer.nameOrCompany}${r.customer.contactPerson ? ` (contact: ${r.customer.contactPerson})` : ''}`,
     `Phone: ${r.customer.phone}`,
     `Email: ${r.customer.email}`,
-    `Guests: ${guests}`,
+    ...(catering ? orderLines(r) : [`Guests: ${guests}`]),
     r.notes ? `Notes: ${r.notes}` : '',
     opts.adminUrl ? `Open in admin: ${opts.adminUrl}` : '',
   ].filter(Boolean)
 
   return {
-    summary: `${r.event.type}: ${r.customer.nameOrCompany} (${guests})`,
+    summary: `${r.event.type}: ${r.customer.nameOrCompany} (${catering ? 'pickup' : guests})`,
     description: lines.join('\n'),
     location: opts.location?.replace(/\s+/g, ' ') || undefined,
     start: { dateTime: `${date}T${start}:00`, timeZone: TIMEZONE },

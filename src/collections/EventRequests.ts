@@ -123,7 +123,12 @@ export const EventRequests: CollectionConfig = {
         components: { Cell: '/components/admin/DateCell#DateCell' },
       },
     },
-    { name: 'occasion', label: 'Event type', type: 'text', admin: { hidden: true } },
+    {
+      name: 'occasion',
+      label: 'Event type',
+      type: 'text',
+      admin: { hidden: true, components: { Cell: '/components/admin/OccasionCell#OccasionCell' } },
+    },
     { name: 'guests', label: 'Guests', type: 'text', admin: { hidden: true } },
 
     {

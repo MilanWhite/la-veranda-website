@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 
 import menuBanner from '@/assets/menu-banner.webp'
 import type { Menu } from '@/payload-types'
+import { getCatering } from '../catering/getCatering'
 import { asMedia, getMenu } from '../lib/content'
 import { CtaSection } from './CtaSection'
 import { MenuSections } from './MenuSections'
@@ -16,7 +17,7 @@ export async function MenuPage({
   slug: Menu['slug']
   otherMenu: { label: string; href: string }
 }) {
-  const menu = await getMenu(slug)
+  const [menu, catering] = await Promise.all([getMenu(slug), getCatering()])
   if (!menu) notFound()
 
   const pdf = asMedia(menu.pdf)
@@ -46,6 +47,11 @@ export async function MenuPage({
             <Link href={otherMenu.href} className="button">
               {otherMenu.label}
             </Link>
+            {catering && (
+              <Link href="/catering" className="button">
+                Christmas Catering
+              </Link>
+            )}
           </div>
 
           <hr className="divider" />

@@ -9,6 +9,10 @@ import { getSiteSettings } from './getSiteSettings'
 import './globals.css'
 import { revealHideCss } from './lib/reveal'
 
+// Rebuild pages hourly, so the Christmas catering links disappear by themselves when ordering
+// closes (lib/christmasCatering.ts)
+export const revalidate = 3600
+
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-heading' })
 const sourceSans = Source_Sans_3({ subsets: ['latin'], variable: '--font-body' })
 
