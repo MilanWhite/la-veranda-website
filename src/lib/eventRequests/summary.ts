@@ -125,6 +125,12 @@ export function summaryRows(r: EventRequest): SummaryRow[] {
   return rows.filter((row) => row.value !== '')
 }
 
+/** "2:30 PM", or "To be arranged by phone" until the restaurant has set a time */
+export const pickupTime = (r: Pick<EventRequest, 'event'>) =>
+  /^\d{2}:\d{2}$/.test(r.event?.startTime ?? '')
+    ? formatTime(r.event.startTime)
+    : 'To be arranged by phone'
+
 // A Christmas catering order: the same customer details, then the pickup and the trays.
 function cateringRows(r: EventRequest): SummaryRow[] {
   return [
@@ -132,7 +138,7 @@ function cateringRows(r: EventRequest): SummaryRow[] {
     { label: 'Email', value: r.customer?.email ?? '' },
     { label: 'Phone', value: r.customer?.phone ?? '' },
     { label: 'Pickup Date', value: formatDate(r.event?.date) },
-    { label: 'Pickup Time', value: formatTime(r.event?.startTime) },
+    { label: 'Pickup Time', value: pickupTime(r) },
     ...(r.selections ?? []).map((s) => ({
       label: s.title,
       value: (s.items ?? []).map((i) => i.name).join(', '),

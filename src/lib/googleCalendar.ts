@@ -63,10 +63,20 @@ function addOneDay(date: string) {
   return d.toISOString().slice(0, 10)
 }
 
+const TIME = /^\d{2}:\d{2}$/
+
+/** "14:00" → "14:30" */
+function halfHourLater(time: string) {
+  const m = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5)) + 30
+  return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+}
+
 function eventBody(r: EventRequest, opts: { location?: string | null; adminUrl?: string }) {
   const date = r.event.date
   const start = r.event.startTime
-  const end = r.event.endTime
+  // A catering order's pickup time is "TBD" until staff set one (then it lasts half an hour)
+  const timed = TIME.test(start)
+  const end = TIME.test(r.event.endTime) ? r.event.endTime : timed ? halfHourLater(start) : ''
   const endDate = end <= start ? addOneDay(date) : date // past midnight
   const guests = `${r.event.adults} adults${r.event.kids ? ` + ${r.event.kids} kids` : ''}`
   const catering = isCateringOrder(r)
@@ -81,11 +91,14 @@ function eventBody(r: EventRequest, opts: { location?: string | null; adminUrl?:
   ].filter(Boolean)
 
   return {
-    summary: `${r.event.type}: ${r.customer.nameOrCompany} (${catering ? 'pickup' : guests})`,
+    summary: `${r.event.type}: ${r.customer.nameOrCompany} (${catering ? (timed ? 'pickup' : 'pickup, time TBD') : guests})`,
     description: lines.join('\n'),
     location: opts.location?.replace(/\s+/g, ' ') || undefined,
-    start: { dateTime: `${date}T${start}:00`, timeZone: TIMEZONE },
-    end: { dateTime: `${endDate}T${end}:00`, timeZone: TIMEZONE },
+    // No time yet: an all-day entry on the pickup day
+    start: timed ? { dateTime: `${date}T${start}:00`, timeZone: TIMEZONE } : { date },
+    end: timed
+      ? { dateTime: `${endDate}T${end}:00`, timeZone: TIMEZONE }
+      : { date: addOneDay(date) },
     status: 'confirmed',
   }
 }

@@ -6,8 +6,7 @@ import {
   CATERING_MENU,
   CATERING_TYPE,
   MAX_PER_TRAY,
-  PICKUP_TIMES,
-  pickupEnd,
+  PICKUP_TIME_TBD,
   SIZES,
 } from '@/lib/christmasCatering'
 import { sendRequestEmails } from '@/lib/eventRequests/emails'
@@ -67,12 +66,10 @@ export async function submitCateringOrder(
   const email = text('email', 200)
   const phone = text('phone', 30)
   const date = text('date', 10)
-  const time = text('time', 5)
   if (!name) errors.name = 'Please enter your name.'
   if (!EMAIL.test(email)) errors.email = 'Please enter a valid email address.'
   if (!PHONE.test(phone)) errors.phone = 'Please enter a valid phone number.'
   if (!catering.days.includes(date)) errors.date = 'Please choose a pickup day.'
-  if (!PICKUP_TIMES.includes(time)) errors.time = 'Please choose a pickup time.'
 
   let total = 0
   const selections: EventRequest['selections'] = []
@@ -121,8 +118,8 @@ export async function submitCateringOrder(
         event: {
           type: CATERING_TYPE,
           date,
-          startTime: time,
-          endTime: pickupEnd(time),
+          startTime: PICKUP_TIME_TBD,
+          endTime: PICKUP_TIME_TBD,
           adults: 0,
           kids: 0,
         },

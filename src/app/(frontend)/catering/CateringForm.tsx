@@ -3,14 +3,8 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from 'react'
 import { FaMinus, FaPlus } from 'react-icons/fa'
 
-import {
-  CATERING_MENU,
-  MAX_PER_TRAY,
-  PICKUP_TIMES,
-  type Size,
-  SIZES,
-} from '@/lib/christmasCatering'
-import { formatDate, formatTime, money } from '@/lib/eventRequests/summary'
+import { CATERING_MENU, MAX_PER_TRAY, type Size, SIZES } from '@/lib/christmasCatering'
+import { formatDate, money } from '@/lib/eventRequests/summary'
 import { Turnstile, type TurnstileHandle } from '../components/Turnstile'
 import { type CateringState, submitCateringOrder } from './actions'
 
@@ -47,8 +41,8 @@ export function CateringForm({ days }: { days: string[] }) {
         <div className="xmas-card paper xmas-done" role="status">
           <h2>Grazie! We have your order{state.orderNumber ? ` (#${state.orderNumber})` : ''}.</h2>
           <p>
-            A copy has been sent to your email. We’ll reply to confirm your order, your pickup time
-            and how to pay. Your order is not confirmed until you hear from us.
+            A copy has been sent to your email. We’ll call you to arrange your pickup time, and
+            confirm your order and how to pay. Your order is not confirmed until you hear from us.
           </p>
         </div>
       </section>
@@ -215,16 +209,8 @@ export function CateringForm({ days }: { days: string[] }) {
                 {error('date')}
               </div>
               <div className="form-field">
-                <label htmlFor="xc-time">Preferred Pickup Time</label>
-                <select {...field('time')} required>
-                  <option value="">-- Choose a time --</option>
-                  {PICKUP_TIMES.map((t) => (
-                    <option key={t} value={t}>
-                      {formatTime(t)}
-                    </option>
-                  ))}
-                </select>
-                {error('time')}
+                <p className="xmas-label">Pickup Time</p>
+                <p className="xmas-note">We’ll call you to arrange a time that works.</p>
               </div>
               <div className="form-field form-field-wide">
                 <label htmlFor="xc-notes">
@@ -277,7 +263,7 @@ export function CateringForm({ days }: { days: string[] }) {
               {pending ? 'Sending…' : 'Send Order Request'}
             </button>
             <p className="xmas-fine">
-              We’ll reply by email to confirm your order, your pickup time and how to pay.
+              We’ll call you to arrange your pickup time, and confirm your order and how to pay.
             </p>
           </div>
         </div>

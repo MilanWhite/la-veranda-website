@@ -64,17 +64,9 @@ export const MAX_PER_TRAY = 20
 const NOTICE_DAYS = 2
 const LAST_PICKUP = '2026-12-24'
 const CLOSED_WEEKDAYS = [1, 2] // Monday, Tuesday
-export const PICKUP_TIMES = [
-  '11:00',
-  '11:30',
-  '12:00',
-  '12:30',
-  '13:00',
-  '13:30',
-  '14:00',
-  '14:30',
-  '15:00',
-]
+// The customer picks a day only; the restaurant calls to arrange the time. Until then the
+// order's start and end time are saved as this (staff can type a time in later, e.g. 14:30).
+export const PICKUP_TIME_TBD = 'TBD'
 
 const addDays = (date: string, days: number) => {
   const d = new Date(`${date}T12:00:00Z`)
@@ -90,12 +82,6 @@ export function pickupDays(now = new Date()) {
     if (!CLOSED_WEEKDAYS.includes(new Date(`${d}T12:00:00Z`).getUTCDay())) days.push(d)
   }
   return days
-}
-
-/** "14:00" → "14:30": the calendar needs an end time, so a pickup lasts half an hour. */
-export function pickupEnd(time: string) {
-  const m = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5)) + 30
-  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 }
 
 // An event always has at least one adult, so an event someone named "Christmas Catering" on
