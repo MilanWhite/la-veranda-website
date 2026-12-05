@@ -8,7 +8,15 @@ import {
 
 import type { EventRequest } from '../../payload-types'
 import { removeCalendarEvent, upsertCalendarEvent } from '../googleCalendar'
-import { formatDate, formatTime, hasAdminReply, REPLY_LINE, STATUS_LABELS } from './summary'
+import {
+  formatDate,
+  formatTime,
+  hasAdminReply,
+  MARKED_NEW,
+  MARKED_PENDING,
+  REPLY_LINE,
+  STATUS_LABELS,
+} from './summary'
 
 type Doc = Partial<EventRequest> & Record<string, unknown>
 const FIRST_REQUEST_NUMBER = 4834 // continues from the old site's #4833
@@ -92,10 +100,13 @@ export async function refreshStatusOrder(payload: Payload) {
     UPDATE event_requests r SET status_order = x.v
     FROM (
       SELECT e.id, (CASE
-        WHEN e.status = 'pending' AND NOT EXISTS (
-          SELECT 1 FROM event_requests_activity a
-          WHERE a._parent_id = e.id AND a.message LIKE ${REPLY_LINE + '%'}
-        ) THEN ${sql.raw(String(o.new))}
+        WHEN e.status = 'pending' AND COALESCE((
+          -- the latest reply or "Marked as" line decides (see hasAdminReply)
+          SELECT a.message NOT LIKE ${MARKED_NEW + '%'} FROM event_requests_activity a
+          WHERE a._parent_id = e.id AND (a.message LIKE ${REPLY_LINE + '%'}
+            OR a.message LIKE ${MARKED_PENDING + '%'} OR a.message LIKE ${MARKED_NEW + '%'})
+          ORDER BY a._order DESC LIMIT 1
+        ), false) = false THEN ${sql.raw(String(o.new))}
         WHEN e.status = 'pending' THEN ${sql.raw(String(o.pending))}
         WHEN e.status = 'approved' THEN ${sql.raw(String(o.approved))}
         WHEN e.status = 'declined' THEN ${sql.raw(String(o.declined))}

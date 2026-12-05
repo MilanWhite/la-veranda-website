@@ -2,6 +2,7 @@ import type { Endpoint, PayloadRequest } from 'payload'
 
 import type { EventRequest } from '../../payload-types'
 import { sendCustomerReply, sendRequestEmails } from './emails'
+import { hasAdminReply, MARKED_NEW, MARKED_PENDING } from './summary'
 import { pdfFilename, renderBookingPdf } from './pdf'
 
 // Admin-only actions used by the buttons on a request's Overview tab.
@@ -50,6 +51,42 @@ export const eventRequestEndpoints: Endpoint[] = [
       } catch (e) {
         return json({ error: message_(e) }, 400)
       }
+    },
+  },
+  {
+    // ⋯ → Mark as New / Mark as Pending: for a reply sent straight from Gmail (Pending), or to
+    // bring a request back to the top of the list (New). Written to History, which decides
+    // the badge (see hasAdminReply).
+    path: '/:id/mark',
+    method: 'post',
+    handler: async (req) => {
+      const { doc, error } = await load(req)
+      if (error) return error
+      const body = (req.json ? await req.json() : {}) as { as?: string }
+      if (body.as !== 'new' && body.as !== 'pending') return json({ error: 'Missing label.' }, 400)
+      if (doc!.status !== 'pending') {
+        return json({ error: 'Only pending requests can be marked New or Pending.' }, 400)
+      }
+      const isNew = !hasAdminReply(doc!.activity)
+      if ((body.as === 'new') === isNew) {
+        return json(
+          { error: `This request is already ${isNew ? 'New' : 'Pending'}. Reload to see it.` },
+          400,
+        )
+      }
+      const by = req.user?.email ?? 'System'
+      await req.payload.update({
+        collection: 'event-requests',
+        id: doc!.id,
+        data: {},
+        req,
+        context: {
+          skipCalendar: true,
+          by,
+          activity: [`${body.as === 'new' ? MARKED_NEW : MARKED_PENDING} by ${by}`],
+        },
+      })
+      return json({ ok: true })
     },
   },
   {
