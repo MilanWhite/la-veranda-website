@@ -12,7 +12,7 @@ import {
   splitRestaurantRecipients,
 } from '../mail'
 import { renderBookingPdf, pdfFilename } from './pdf'
-import { formatDate, formatTime, requestNotes, summaryRows } from './summary'
+import { formatDate, formatTime, pickupTime, requestNotes, summaryRows } from './summary'
 import { isCateringOrder } from '../christmasCatering'
 
 // Sends the customer confirmation and the restaurant notification, each with the PDF,
@@ -100,7 +100,7 @@ function layout(inner: string) {
 function cateringCustomerHtml(r: EventRequest) {
   return layout(`
     <h1 style="margin:0 0 12px;font-size:24px;color:#111827">Thank You For Your Order</h1>
-    <p style="margin:0 0 20px;color:#333;line-height:1.6">We have received your Christmas catering order #${r.requestNumber}. We will reply to this email to confirm your order, your pickup time and how to pay. <strong>Your order is not confirmed until you hear from us.</strong> Here is what you asked for:</p>
+    <p style="margin:0 0 20px;color:#333;line-height:1.6">We have received your Christmas catering order #${r.requestNumber}. We will call you to arrange your pickup time, and confirm your order and how to pay. <strong>Your order is not confirmed until you hear from us.</strong> Here is what you asked for:</p>
     <table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px">${table(r)}</table>
     <p style="margin:24px 0 0;color:#333">If you have any questions, please reply to this email.</p>`)
 }
@@ -108,7 +108,7 @@ function cateringCustomerHtml(r: EventRequest) {
 function cateringOwnerHtml(r: EventRequest) {
   return layout(`
     <h1 style="margin:0 0 8px;font-size:22px;color:#111827">Christmas Catering Order #${r.requestNumber}</h1>
-    <p style="margin:0 0 20px;color:#333;line-height:1.6">Pickup on <strong>${escapeHtml(formatDate(r.event.date))}</strong> at <strong>${escapeHtml(formatTime(r.event.startTime))}</strong>.</p>
+    <p style="margin:0 0 20px;color:#333;line-height:1.6">Pickup on <strong>${escapeHtml(formatDate(r.event.date))}</strong>, time: <strong>${escapeHtml(pickupTime(r).toLowerCase())}</strong>.</p>
     <table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px">${table(r)}</table>`)
 }
 

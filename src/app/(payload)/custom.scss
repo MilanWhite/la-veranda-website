@@ -77,18 +77,8 @@
   color: #a12a1e;
 }
 
-// ── Christmas catering orders (temporary): tagged and tinted in the requests lists ──
-.lv-catering-tag {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: #7c1d31;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
+// ── Christmas catering orders (temporary): tinted rows in the requests lists ──
+// (.lv-catering-tag only marks the row; the text itself looks like any other event type)
 // (Doubled class and !important: also beats the phone card styles further down)
 .table.table tr:has(.lv-catering-tag),
 .table.table tr:has(.lv-catering-tag) > td {
