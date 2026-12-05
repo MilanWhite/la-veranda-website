@@ -114,8 +114,8 @@ export async function Dashboard(props: AdminViewServerProps) {
             which, and reply from there.
           </div>
         )}
-        {/* Always opens pending-first (statusOrder) unless a sort was picked on this page,
-            whatever sort was last used on the Event Requests page. */}
+        {/* Always opens New, then Pending, then Approved (statusOrder) unless a sort was
+            picked on this page, whatever sort was last used on the Event Requests page. */}
         <ListView
           {...props}
           initPageResult={{ ...props.initPageResult, collectionConfig }}

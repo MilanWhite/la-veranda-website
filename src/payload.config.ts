@@ -14,6 +14,7 @@ import { Users } from './collections/Users'
 import { EventMenu } from './globals/EventMenu'
 import { Gallery } from './globals/Gallery'
 import { SiteSettings } from './globals/SiteSettings'
+import { refreshStatusOrder } from './lib/eventRequests/hooks'
 import { emailAdapter } from './lib/mail'
 
 const filename = fileURLToPath(import.meta.url)
@@ -59,4 +60,13 @@ export default buildConfig({
   }),
   sharp,
   plugins: [],
+  // Keeps the requests list in order (New, Pending, Approved…) for requests saved before
+  // that order existed. Never stops the site from starting.
+  onInit: async (payload) => {
+    try {
+      await refreshStatusOrder(payload)
+    } catch (error) {
+      payload.logger.error({ err: error }, 'Could not refresh the event request order')
+    }
+  },
 })

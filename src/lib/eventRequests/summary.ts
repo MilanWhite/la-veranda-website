@@ -7,6 +7,13 @@ export const STATUS_LABELS: Record<EventRequest['status'], string> = {
   cancelled: 'Cancelled',
 }
 
+// A pending request is "New" until a reply is sent from the admin, then "Pending". Read from
+// the History line that sendCustomerReply writes (replies sent from Gmail aren't recorded).
+// Not a saved status: filters and the Approve / Decline buttons treat both as pending.
+export const REPLY_LINE = 'Reply emailed to customer'
+export const hasAdminReply = (activity: unknown) =>
+  Array.isArray(activity) && activity.some((a) => String(a?.message ?? '').startsWith(REPLY_LINE))
+
 /** "13:30" → "1:30 PM" */
 export function formatTime(time?: string | null) {
   const m = time?.match(/^(\d{1,2}):(\d{2})$/)
