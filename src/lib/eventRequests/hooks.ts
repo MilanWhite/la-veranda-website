@@ -57,7 +57,8 @@ export const assignRequestNumber: CollectionBeforeChangeHook = async ({
   data.customerName = name
   data.startsOn = v('event.date') as string
   data.occasion = v('event.type') as string
-  data.guests = kids ? `${adults} + ${kids} kids` : String(adults)
+  // "Pickup" for a Christmas catering order (no guests)
+  data.guests = !adults && !kids ? 'Pickup' : kids ? `${adults} + ${kids} kids` : String(adults)
   data.title = `#${v('requestNumber') ?? data.requestNumber} · ${name} · ${v('event.date')}`
   return data
 }

@@ -1,4 +1,5 @@
 import type { EventMenu, EventRequest } from '../../payload-types'
+import { isCateringOrder } from '../christmasCatering'
 
 export const STATUS_LABELS: Record<EventRequest['status'], string> = {
   pending: 'Pending',
@@ -82,6 +83,7 @@ export type SummaryRow = { label: string; value: string }
  * Used by the admin overview, both emails and the PDF so they always match.
  */
 export function summaryRows(r: EventRequest): SummaryRow[] {
+  if (isCateringOrder(r)) return cateringRows(r)
   const rows: SummaryRow[] = [
     { label: 'Name / Company', value: r.customer?.nameOrCompany ?? '' },
     { label: 'Contact Person', value: r.customer?.contactPerson ?? '' },
@@ -121,6 +123,23 @@ export function summaryRows(r: EventRequest): SummaryRow[] {
   rows.push({ label: 'Notes', value: r.notes || '—' })
 
   return rows.filter((row) => row.value !== '')
+}
+
+// A Christmas catering order: the same customer details, then the pickup and the trays.
+function cateringRows(r: EventRequest): SummaryRow[] {
+  return [
+    { label: 'Name / Company', value: r.customer?.nameOrCompany ?? '' },
+    { label: 'Email', value: r.customer?.email ?? '' },
+    { label: 'Phone', value: r.customer?.phone ?? '' },
+    { label: 'Pickup Date', value: formatDate(r.event?.date) },
+    { label: 'Pickup Time', value: formatTime(r.event?.startTime) },
+    ...(r.selections ?? []).map((s) => ({
+      label: s.title,
+      value: (s.items ?? []).map((i) => i.name).join(', '),
+    })),
+    ...(r.details ?? []).map((d) => ({ label: d.label, value: d.value ?? '' })),
+    { label: 'Notes', value: r.notes || '—' },
+  ].filter((row) => row.value !== '')
 }
 
 export function requestNotes(r: EventRequest) {

@@ -6,6 +6,8 @@ import eventCenter from '@/assets/event-center.webp'
 import hero from '@/assets/hero.webp'
 import kitchen from '@/assets/kitchen.webp'
 import statement from '@/assets/statement.jpg'
+import { CateringPopup } from './catering/CateringPopup'
+import { getCatering } from './catering/getCatering'
 import { MenuSections } from './components/MenuSections'
 import { VisitUs } from './components/VisitUs'
 import { getSiteSettings } from './getSiteSettings'
@@ -31,7 +33,11 @@ async function getFeaturedDishes() {
 }
 
 export default async function HomePage() {
-  const [settings, featured] = await Promise.all([getSiteSettings(), getFeaturedDishes()])
+  const [settings, featured, catering] = await Promise.all([
+    getSiteSettings(),
+    getFeaturedDishes(),
+    getCatering(),
+  ])
 
   return (
     <>
@@ -111,6 +117,8 @@ export default async function HomePage() {
       />
 
       <VisitUs settings={settings} />
+
+      {catering && <CateringPopup />}
     </>
   )
 }

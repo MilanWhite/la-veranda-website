@@ -1,0 +1,481 @@
+/* Christmas catering (page and popup): the poster's burgundy, gold and title lettering, with
+   the site's own fonts and menu style for everything else. Every class starts with .xmas, so
+   removing this folder leaves nothing behind. */
+
+.xmas {
+  --xmas-red: #641626;
+  --xmas-cream: #f8eddc;
+  --xmas-gold: #e7b471;
+  --xmas-line: rgba(248, 237, 220, 0.16);
+  background: var(--xmas-red);
+  color: var(--xmas-cream);
+}
+
+.xmas :focus-visible {
+  outline: 2px solid var(--xmas-cream);
+  outline-offset: 3px;
+}
+
+.xmas .paper :focus-visible {
+  outline-color: var(--accent);
+}
+
+/* Title */
+
+.xmas-title {
+  margin: 0;
+  color: var(--xmas-cream);
+  font-family: var(--font-xmas), serif;
+  font-size: clamp(3.2rem, 7vw, 5rem);
+  font-weight: 400;
+  line-height: 0.95;
+}
+
+.xmas-title em {
+  display: block;
+}
+
+.xmas-tagline {
+  margin: 18px 0 0;
+  color: var(--xmas-gold);
+  font-family: var(--font-xmas), serif;
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.xmas-order-by {
+  margin: 22px 0 0;
+}
+
+/* Same shape as the site's buttons, in gold */
+.xmas-button {
+  display: inline-block;
+  padding: 15px 20px;
+  border: 2px solid var(--xmas-gold);
+  background: var(--xmas-gold);
+  color: #3d0c16;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  line-height: 1;
+  text-transform: uppercase;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.xmas-button:hover,
+.xmas-button-outline {
+  background: transparent;
+  color: var(--xmas-gold);
+}
+
+.xmas-button-outline:hover {
+  background: var(--xmas-gold);
+  color: #3d0c16;
+}
+
+/* Pine in the two top corners: one picture, mirrored on the right */
+.xmas-garland {
+  --garland: 44%;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+
+.xmas-garland::before,
+.xmas-garland::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--garland);
+  aspect-ratio: 376 / 380;
+  background: url('../../../assets/christmas-garland.webp') 0 0 / 100% auto no-repeat;
+  content: '';
+  pointer-events: none;
+}
+
+.xmas-garland::after {
+  right: 0;
+  left: auto;
+  transform: scaleX(-1);
+}
+
+/* Page */
+
+.xmas-hero {
+  --garland: min(44%, 300px);
+}
+
+.xmas-hero-inner {
+  position: relative;
+  z-index: 1;
+  padding: max(90px, 30vw) 16px 56px;
+}
+
+@media (min-width: 768px) {
+  .xmas-hero-inner {
+    padding: clamp(70px, 7vw, 100px) 16px 70px;
+  }
+}
+
+.xmas-hero .xmas-button {
+  margin-top: 28px;
+}
+
+.xmas-closed {
+  max-width: 520px;
+  margin: 24px auto 0;
+}
+
+.xmas-closed a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.xmas-section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px clamp(56px, 8vw, 90px);
+}
+
+.xmas-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 32px;
+  margin: 0;
+  padding: 22px 0 46px;
+  border-top: 1px solid var(--xmas-line);
+}
+
+/* Dishes: like the Dinner menu, with the two prices as buttons */
+
+.xmas-menu {
+  display: grid;
+  gap: 48px;
+}
+
+.xmas-course .eyebrow {
+  margin: 0 0 10px;
+  color: var(--xmas-gold);
+  font-family: var(--font-body), sans-serif;
+}
+
+.xmas-course ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xmas-course li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  min-height: 62px;
+  padding: 9px 0;
+}
+
+.xmas-course li + li {
+  border-top: 1px solid var(--xmas-line);
+}
+
+.xmas-course h3 {
+  margin: 0;
+  color: var(--xmas-cream);
+  font-size: 1.25rem;
+}
+
+.xmas-course li p {
+  margin: 2px 0 0;
+  font-size: 16px;
+  line-height: 1.3;
+  opacity: 0.8;
+}
+
+/* M and L: press the price to add a tray; a minus appears once there is one */
+.xmas-trays {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.xmas-tray {
+  display: flex;
+  width: 112px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.xmas-tray:hover {
+  background: rgba(248, 237, 220, 0.07);
+}
+
+.xmas-tray.is-on {
+  border-color: var(--xmas-gold);
+  background: rgba(231, 180, 113, 0.14);
+}
+
+.xmas-tray button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--xmas-cream);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.xmas-tray .xmas-add {
+  flex: 1;
+  justify-content: space-between;
+  width: auto;
+  padding: 0 10px;
+}
+
+.xmas-tray.is-on .xmas-add {
+  padding-left: 2px;
+}
+
+.xmas-tray button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.xmas-tray svg {
+  flex-shrink: 0;
+  color: var(--xmas-gold);
+  font-size: 12px;
+}
+
+.xmas-add b {
+  margin-right: 3px;
+  font-weight: 400;
+  opacity: 0.65;
+}
+
+.xmas-tray.is-on .xmas-add b {
+  font-weight: 600;
+  opacity: 1;
+}
+
+/* Phones: centred like a printed menu, with the two prices under the dish */
+@media (max-width: 560px) {
+  .xmas-course {
+    text-align: center;
+  }
+
+  .xmas-course li {
+    display: block;
+    padding: 16px 0 10px;
+  }
+
+  .xmas-trays {
+    justify-content: center;
+    margin-top: 6px;
+  }
+
+  .xmas-tray {
+    width: 132px;
+  }
+
+  .xmas-tray button {
+    width: 38px;
+    height: 44px;
+  }
+
+  /* The plus right beside its own price */
+  .xmas-tray:not(.is-on) .xmas-add {
+    justify-content: center;
+    gap: 12px;
+  }
+}
+
+/* Two columns like the poster: Pesce and Antipasti on the left, Pasta on the right */
+@media (min-width: 1025px) {
+  .xmas-menu {
+    grid-template-columns: 1fr 1fr;
+    gap: 48px clamp(40px, 6vw, 90px);
+  }
+
+  .xmas-course:last-child {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
+
+.xmas-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 28px -16px 0;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--xmas-line);
+  background: #4b0f1c;
+}
+
+.xmas-bar p {
+  margin: 0;
+}
+
+/* Details and order summary, on the same paper card as the event contract */
+.xmas-card.paper {
+  --accent: #7c1d31;
+  display: grid;
+  gap: 40px;
+}
+
+.xmas-card h2 {
+  margin: 0 0 18px;
+  font-size: 1.7rem;
+}
+
+.xmas-card.paper button[type='submit'] {
+  width: 100%;
+  margin-top: 24px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.xmas-card.paper button[type='submit']:hover {
+  border-color: #561021;
+  background: #561021;
+}
+
+.xmas-card.paper button[type='submit']:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.xmas-card.paper input:focus,
+.xmas-card.paper select:focus,
+.xmas-card.paper textarea:focus {
+  box-shadow: 0 0 0 3px rgba(124, 29, 49, 0.14);
+}
+
+.xmas-summary ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xmas-summary li,
+.xmas-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.xmas-total {
+  margin: 0;
+  border: 0;
+  font-size: 19px;
+}
+
+.xmas-empty {
+  margin: 0;
+  opacity: 0.75;
+}
+
+.xmas-fine {
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+
+.xmas-done {
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.xmas-done p {
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  .xmas-card.paper:not(.xmas-done) {
+    grid-template-columns: 1.5fr 1fr;
+    gap: 60px;
+  }
+}
+
+/* Popup */
+
+.xmas-popup {
+  width: min(92vw, 440px);
+  max-height: 94dvh;
+  padding: 0;
+  border: 0;
+  overflow: hidden auto;
+}
+
+.xmas-popup::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.xmas-popup-body {
+  --garland: 37%;
+  padding: 116px 28px 40px;
+}
+
+.xmas-popup .xmas-title {
+  font-size: clamp(2.9rem, 13.5vw, 3.8rem);
+}
+
+.xmas-popup .xmas-tagline {
+  margin-top: 14px;
+  font-size: min(1.3rem, 5vw);
+}
+
+.xmas-popup .xmas-button {
+  margin-top: 28px;
+  padding: 17px 26px;
+}
+
+.xmas-popup-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(61, 12, 22, 0.85);
+  color: var(--xmas-cream);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xmas-popup[open] {
+    animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .xmas-hero-inner > * {
+    animation: rise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
