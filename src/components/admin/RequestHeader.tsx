@@ -12,7 +12,7 @@ import { StatusBadge } from './StatusBadge'
 // customer and date with the status on the left; Approve / Decline / Cancel, the PDF and the
 // Reply menu (templates) on the right, next to Save and ⋯ (which holds the rarer actions).
 export function RequestHeader() {
-  const { id } = useDocumentInfo()
+  const { id, savedDocumentData } = useDocumentInfo()
   const value = useFormFields(([fields]) => ({
     number: fields.requestNumber?.value as number | undefined,
     name: fields.customerName?.value as string | undefined,
@@ -40,7 +40,7 @@ export function RequestHeader() {
         <h1>
           <span className="lv-reqbar-number">#{value.number}</span> {value.name}
         </h1>
-        <StatusBadge status={value.status} />
+        <StatusBadge status={value.status} activity={savedDocumentData?.activity} />
         <p>{formatDate(value.date)}</p>
       </div>
 
