@@ -7,6 +7,23 @@ export const STATUS_LABELS: Record<EventRequest['status'], string> = {
   cancelled: 'Cancelled',
 }
 
+// A pending request is "New" until a reply is sent from the admin, then "Pending". Read from
+// the History: the line sendCustomerReply writes, or "Mark as New / Pending" from the ⋯ menu
+// (for replies sent straight from Gmail, which aren't recorded). The latest of these counts.
+// Not a saved status: filters and the Approve / Decline buttons treat both as pending.
+export const REPLY_LINE = 'Reply emailed to customer'
+export const MARKED_PENDING = 'Marked as Pending'
+export const MARKED_NEW = 'Marked as New'
+export const hasAdminReply = (activity: unknown) => {
+  if (!Array.isArray(activity)) return false
+  for (const a of [...activity].reverse()) {
+    const message = String(a?.message ?? '')
+    if (message.startsWith(MARKED_NEW)) return false
+    if (message.startsWith(REPLY_LINE) || message.startsWith(MARKED_PENDING)) return true
+  }
+  return false
+}
+
 /** "13:30" → "1:30 PM" */
 export function formatTime(time?: string | null) {
   const m = time?.match(/^(\d{1,2}):(\d{2})$/)

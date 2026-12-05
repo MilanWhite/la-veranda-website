@@ -1,9 +1,22 @@
 import { type PostgresAdapter, sql } from '@payloadcms/db-postgres'
-import { APIError, type CollectionAfterDeleteHook, type CollectionBeforeChangeHook } from 'payload'
+import {
+  APIError,
+  type CollectionAfterDeleteHook,
+  type CollectionBeforeChangeHook,
+  type Payload,
+} from 'payload'
 
 import type { EventRequest } from '../../payload-types'
 import { removeCalendarEvent, upsertCalendarEvent } from '../googleCalendar'
-import { formatDate, formatTime, STATUS_LABELS } from './summary'
+import {
+  formatDate,
+  formatTime,
+  hasAdminReply,
+  MARKED_NEW,
+  MARKED_PENDING,
+  REPLY_LINE,
+  STATUS_LABELS,
+} from './summary'
 
 type Doc = Partial<EventRequest> & Record<string, unknown>
 const FIRST_REQUEST_NUMBER = 4834 // continues from the old site's #4833
@@ -57,21 +70,51 @@ const ALLOWED: Record<string, string[]> = {
   cancelled: [],
 }
 
-// Lists show pending requests first, then approved, then the closed ones, newest request
-// first within each. Payload's list sorts on one field, so both go into one number:
-// status × 1,000,000 + (999,999 − request number). Sorted ascending.
-export const STATUS_ORDER: Record<EventRequest['status'], number> = {
-  pending: 0,
-  approved: 1,
-  declined: 2,
-  cancelled: 3,
+// Lists show new requests first (pending, no reply yet), then pending, approved and the
+// closed ones, newest request first within each. Payload's list sorts on one field, so both
+// go into one number: group × 1,000,000 + (999,999 − request number). Sorted ascending.
+export const STATUS_ORDER: Record<EventRequest['status'] | 'new', number> = {
+  new: 0,
+  pending: 1,
+  approved: 2,
+  declined: 3,
+  cancelled: 4,
 }
 
+// Runs after recordActivity, so a reply being recorded moves the request from New to Pending
 export const setStatusOrder: CollectionBeforeChangeHook = ({ data, originalDoc }) => {
   const status = (data.status ?? originalDoc?.status ?? 'pending') as EventRequest['status']
+  const activity = data.activity ?? originalDoc?.activity ?? []
+  const group = status === 'pending' && !hasAdminReply(activity) ? 'new' : status
   const number = Number(data.requestNumber ?? originalDoc?.requestNumber ?? 0)
-  data.statusOrder = STATUS_ORDER[status] * 1_000_000 + (999_999 - number)
+  data.statusOrder = STATUS_ORDER[group] * 1_000_000 + (999_999 - number)
   return data
+}
+
+// The same order for requests saved before the rule changed (or edited outside the admin).
+// Run when the server starts; only rows whose number is out of date are written.
+export async function refreshStatusOrder(payload: Payload) {
+  const o = STATUS_ORDER
+  const db = payload.db as unknown as PostgresAdapter
+  await db.drizzle.execute(sql`
+    UPDATE event_requests r SET status_order = x.v
+    FROM (
+      SELECT e.id, (CASE
+        WHEN e.status = 'pending' AND COALESCE((
+          -- the latest reply or "Marked as" line decides (see hasAdminReply)
+          SELECT a.message NOT LIKE ${MARKED_NEW + '%'} FROM event_requests_activity a
+          WHERE a._parent_id = e.id AND (a.message LIKE ${REPLY_LINE + '%'}
+            OR a.message LIKE ${MARKED_PENDING + '%'} OR a.message LIKE ${MARKED_NEW + '%'})
+          ORDER BY a._order DESC LIMIT 1
+        ), false) = false THEN ${sql.raw(String(o.new))}
+        WHEN e.status = 'pending' THEN ${sql.raw(String(o.pending))}
+        WHEN e.status = 'approved' THEN ${sql.raw(String(o.approved))}
+        WHEN e.status = 'declined' THEN ${sql.raw(String(o.declined))}
+        ELSE ${sql.raw(String(o.cancelled))}
+      END) * 1000000 + (999999 - COALESCE(e.request_number, 0)) AS v
+      FROM event_requests e
+    ) x
+    WHERE r.id = x.id AND r.status_order IS DISTINCT FROM x.v`)
 }
 
 export const enforceStatusRules: CollectionBeforeChangeHook = ({
