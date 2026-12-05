@@ -63,7 +63,7 @@ export const MAX_PER_TRAY = 20
 // With two days' notice and a last pickup on Christmas Eve, orders close after December 22.
 const NOTICE_DAYS = 2
 const LAST_PICKUP = '2026-12-24'
-const CLOSED_WEEKDAYS = [1, 2] // Monday, Tuesday
+const CLOSED_WEEKDAYS = [1] // Monday (closed, as on the live opening hours)
 // The customer picks a day only; the restaurant calls to arrange the time. Until then the
 // order's start and end time are saved as this (staff can type a time in later, e.g. 14:30).
 export const PICKUP_TIME_TBD = 'TBD'
